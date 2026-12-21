@@ -1,0 +1,615 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#F7F7F5"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><title>白噪音播放器</title><style>
+*{box-sizing:border-box}body{margin:0;background:#F7F7F5;color:#1A1A1A;font:16px system-ui,sans-serif;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:contain}#app{height:100vh;height:100dvh;max-width:650px;margin:auto;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 18px env(safe-area-inset-bottom)}header{display:flex;align-items:center;justify-content:space-between;padding:12px 0}h1{font-size:20px}h2{margin:12px 0 4px}small,.muted{color:#6F6D67}main{overflow:auto;flex:1}button,input,select{font:inherit;color:inherit}button,select{background:transparent;border:1px solid #E2E0DA;border-radius:12px;padding:10px;min-height:44px}button:active,.chosen{color:#C96A4B;border-color:#C96A4B}button:disabled{opacity:.35}input[type=range]{accent-color:#C96A4B;width:100%}input[type=text],input[type=number]{width:100%;padding:12px;border:1px solid #E2E0DA;border-radius:8px;background:transparent;user-select:text}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}.spread{justify-content:space-between}.cover{aspect-ratio:1;max-height:32vh;margin:12px auto;background:#eeece6;border:1px solid #E2E0DA;border-radius:24px;display:grid;place-items:center}.cover svg{width:65%;height:65%;color:#C96A4B}svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}.controls{justify-content:space-around}.controls button{border:0}.controls #play{background:#C96A4B;color:white;border-radius:50%;width:64px;height:64px}.track{display:flex;align-items:center;gap:6px;border-bottom:1px solid #E2E0DA;padding:8px 0}.track button:first-child{flex:1;text-align:left;border:0;overflow-wrap:anywhere}.overlay{display:none;pointer-events:none;position:fixed;inset:0;background:#0006;z-index:10;align-items:center;justify-content:center}.overlay.active{display:flex;pointer-events:auto}.panel{background:#F7F7F5;padding:24px;border-radius:20px;width:min(92%,480px)}#export{align-items:flex-end}#export .panel{width:min(100%,650px);padding-bottom:calc(24px + env(safe-area-inset-bottom))}#black{background:#000;color:#444;flex-direction:column;z-index:9;touch-action:none}#blacktime{font-size:min(39vw,48vh);font-size:min(39vw,48dvh);font-weight:300;line-height:1;letter-spacing:-0.055em;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:center;width:100%;padding:0 3vw;color:#555}#blacktitle,#blackremaining{text-align:center;max-width:90vw;overflow-wrap:anywhere}#black #mini{position:absolute;bottom:calc(20px + env(safe-area-inset-bottom));left:0;right:0;justify-content:center;flex-wrap:wrap}#mini{visibility:visible} #black #mini{margin:0;padding:0 12px;gap:12px} #black #mini button{color:#999;border-color:#333;min-width:76px;min-height:48px} #black #blackplay{color:#bbb;border-color:#666;min-width:88px} @media(max-height:400px){#black #mini{bottom:calc(6px + env(safe-area-inset-bottom))} #blacktime{font-size:min(34vw,42dvh)} #blacktitle{margin:4px 0}}#toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#1a1a1a;color:white;padding:12px 18px;border-radius:12px;z-index:30;display:none;max-width:90%}#wavewrap{padding:0 20px;touch-action:none;overscroll-behavior-x:none}canvas{width:100%;height:180px;display:block;touch-action:none;background:#eeece6;border-radius:8px}[hidden]{display:none!important}.tools button{flex:1 0 28%}
+html,body{width:100%;max-width:100%;overflow:hidden;-webkit-text-size-adjust:100%}#app{width:100%;min-width:0;padding-left:16px;padding-right:16px}main{min-width:0;min-height:0;overflow-x:hidden;overflow-y:auto}header{gap:8px;flex-wrap:wrap}header h1{font-size:19px;margin:8px 0}header>div{display:flex;gap:4px} .cover{width: min(70vw,240px);height: min(70vw,240px);max-height:30vh;aspect-ratio:auto}.controls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;justify-items:center}.controls button{width:44px;padding:4px;min-width:0}.controls #play{width:56px;height:56px}.row input[type=range]{min-width:0;width:0;flex:1}#seek{display:block;width:100%;margin:8px 0}#title{font-size:21px;overflow-wrap:anywhere}.track{min-width:0}.track button:first-child{min-width:0}.fallback{font-size:20px}button svg{display:inline-block;flex-shrink:0}#bootError{padding:12px;color:#a13e26;font-size:14px} @media(max-width:360px){#app{padding-left:12px;padding-right:12px}header h1{font-size:17px}.controls #play{width:48px;height:48px}.row{gap:5px}button,select{padding:8px}}
+details.advanced{border:1px solid #E2E0DA;border-radius:12px;padding:12px;margin:12px 0}details.advanced summary{cursor:pointer;padding:8px 0;font-weight:600}button[hidden]{display:none!important}details.advanced input[type=text]{max-width:100%}#black #mini{flex-wrap:wrap;justify-content:center;visibility:visible!important}#black #mini button{min-width:0;padding:10px 12px}#toast{z-index:9999!important}</style></head><body><div id="app"><header><h1>白噪音播放器</h1><div><button id="pt" class="chosen">播放</button> <button id="et">剪輯</button> <button id="studioTab">製作</button></div></header><main id="player"><div class="cover"><svg viewBox="0 0 100 100"><path d="M8 50h8l5-14 7 28 8-40 9 52 9-65 9 78 8-55 7 30 6-14h8"/></svg></div><h2 id="title">柔和白噪音</h2><small id="subtitle">白噪音</small><input id="seek" type="range" min="0" max="12" step="0.01" value="0"><div class="row spread muted"><span id="elapsed">0:00</span><span id="total">0:12</span></div><div class="row controls"><button id="shuffle" aria-label="隨機">隨機</button><button id="prev" aria-label="上一首">⏮</button><button id="play" aria-label="播放">▶</button><button id="next" aria-label="下一首">⏭</button><button id="repeat" aria-label="循環">循環</button></div><div class="row"><button id="mute" aria-label="靜音">音量</button><input id="volume" type="range" min="0" max="1" step=".01" style="flex:1"></div><div class="row"><button id="soft">柔音</button><select id="sleep"><option value="0">定時關閉</option><option value="15">15 分</option><option value="30">30 分</option><option value="45">45 分</option><option value="60">60 分</option></select><button id="screen">熄屏播放</button><small id="remaining"></small></div><div class="row spread"><b>播放清單</b><button id="import">匯入音訊</button></div><div id="list"></div><div class="row"><button id="saveList">儲存清單</button><button id="loadList">載入清單</button></div></main><main id="editor" hidden><div class="row"><button id="editImport">選取檔案</button><button id="loadCurrent">載入播放中</button></div><h2 id="editTitle"></h2><div class="row spread"><small id="editDuration"></small><label>縮放 <select id="zoom"><option>1</option><option>2</option><option>4</option><option>8</option></select>倍</label></div><div id="wavewrap"><canvas id="wave"></canvas></div><div class="row spread"><button id="startTime"></button><span id="headTime"></span><button id="endTime"></button></div><div class="row"><select id="edge"><option value="a">起點</option><option value="b">終點</option></select><button data-nudge="-1">−1秒</button><button data-nudge="-.1">−0.1秒</button><button data-nudge=".1">+0.1秒</button><button data-nudge="1">+1秒</button></div><div class="row"><button id="all">全選</button><button id="clear">清除</button><button id="preview">預覽選區</button><button id="previewLoop">循環</button></div><div class="row tools"><button id="cut">剪下</button><button id="copy">複製</button><button id="paste">貼到播放頭</button><button id="append">接在尾端</button><button id="delete">刪除</button><button id="double">倍增 ×2</button><button id="normalize">均衡</button><button id="fadeIn">淡入選區</button><button id="fadeOut">淡出選區</button></div><div class="row"><small id="clipboard">剪貼簿：空</small><label>交疊淡化 <select id="cross"><option value="0">0秒</option><option value=".2">0.2秒</option><option value=".5">0.5秒</option></select></label><label>淡化 <select id="fade"><option>.5</option><option>1</option><option>2</option></select>秒</label></div><div class="row"><button id="undo">復原</button><button id="redo">重做</button><button id="playEdit">播放目前成品</button><button id="saveEdit">另存至播放清單</button><button id="exportOpen">匯出</button></div></main><main id="studio" hidden><h2>環境音製作</h2><small></small><div class="row"><label>隨機種子 <input id="seed" type="number" value="12345" style="width:100px"></label><label>秒數 <input id="genSeconds" type="number" min="1" value="60" style="width:90px"></label></div><div class="row"><button data-hours="1">1小時</button><button data-hours="8">8小時</button><button data-hours="12">12小時</button><button data-hours="24">24小時</button></div><div id="mixRows"></div><div class="row"><label>低頻 <input id="bass" type="range" min="-12" max="12" value="0"></label><label>高頻 <input id="treble" type="range" min="-12" max="12" value="0"></label></div><div class="row"><label>循環銜接 <select id="genCross"><option value="0">關閉</option><option value=".2">0.2秒</option><option value=".5">0.5秒</option><option value="2">2秒</option></select></label></div><div class="row"><button id="mixPreview">試聽 12 秒</button><button id="mixGenerate">生成至剪輯</button><button id="mixCancel">取消生成</button></div><div class="row"><button hidden id="mixSave">儲存混音設定</button><button hidden id="mixLoad">載入混音設定</button></div><details class="advanced"><summary>進階工具</summary><input id="projectName" type="text" placeholder="專案名稱"><div class="row"><button id="projectSave">新增／更新專案</button><button id="projectLoad">載入</button><button id="projectDelete">移除</button></div><select id="projectList" style="width:100%"></select><div class="row"><button id="projectBackup">備份專案</button><button id="projectRestore">還原專案</button><button id="quality">品質檢測</button><button id="diagnose">相容性診斷</button></div><pre id="studioReport" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:14px"></pre><input id="projectFile" type="file" accept=".json" hidden><h2>批次製作</h2><small></small><div class="row"><label>份數 <input id="batchCount" type="number" min="1" max="20" value="3" style="width:80px"></label><button id="batchWav">批次匯出無損音訊</button></div></details><h2>長時間直接匯出</h2><small></small><input id="longName" type="text" value="白噪音" aria-label="匯出檔名"><div class="row"><button id="longWav">匯出無損音訊</button><button id="longMp3">匯出壓縮音訊</button></div><progress id="mixProgress" max="1" value="0" style="width:100%"></progress><small id="mixStatus"></small></main></div><div id="black" class="overlay"><div id="blacktime"></div><p id="blacktitle"></p><small id="blackremaining"></small><div id="mini" class="row"><button id="blackprev">上一首</button><button id="blackplay">播放</button><button id="blacknext">下一首</button><button id="blackfull" aria-label="切換全螢幕">全螢幕</button></div></div><div id="export" class="overlay"><div class="panel"><div class="row spread"><b>匯出音訊</b><button data-close="export">關閉</button></div><input id="filename" type="text"><div class="row"><button id="wav" style="flex:1">無損音訊（WAV）</button><button id="mp3" style="flex:1">壓縮音訊（MP3）</button></div></div></div><div id="dialog" class="overlay"><div class="panel"><h2 id="dialogTitle"></h2><input id="dialogInput"><div class="row spread"><button data-close="dialog">取消</button><button id="dialogOK">確定</button></div></div></div><div id="toast" role="status"></div><input type="file" id="audioFile" accept="audio/*" hidden><input type="file" id="jsonFile" accept=".json,application/json" hidden><div id="bootError" hidden role="alert"></div><script>
+window.addEventListener("error",function(e){var x=document.getElementById("bootError");x.hidden=false;x.textContent="程式錯誤："+e.message;});
+(() => {
+    'use strict';
+    const $ = id => document.getElementById(id), on = (id, fn) => $(id).addEventListener('click', fn), R = 24000, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`, uid = () => Math.random().toString(36).slice(2);
+    let settings = { volume: .7, shuffle: false, repeat: 0, soft: false, cross: 0 };
+    try {
+        Object.assign(settings, JSON.parse(localStorage.getItem('mono.settings') || '{}'));
+    }
+    catch (_a) { }
+    settings.volume = Number.isFinite(+settings.volume) ? clamp(+settings.volume, 0, 1) : .7;
+    settings.repeat = [0, 1, 2].includes(settings.repeat) ? settings.repeat : 0;
+    settings.cross = [0, .2, .5].includes(settings.cross) ? settings.cross : 0;
+    const persist = () => { try {
+        localStorage.setItem('mono.settings', JSON.stringify(settings));
+    }
+    catch (_a) { } };
+    let toastTimer;
+    function toast(s) { s=String(s||'操作失敗'); if(!/[\u3400-\u9fff]/.test(s)&&/[A-Za-z]/.test(s))s='操作失敗，請確認檔案或瀏覽器權限'; $('toast').textContent = s; $('toast').style.display = 'block'; clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').style.display = 'none', 3000); }
+    function buzz() { var _a; try {
+        (_a = navigator.vibrate) === null || _a === void 0 ? void 0 : _a.call(navigator, 18);
+    }
+    catch (_b) { } }
+    const paths = { play: 'M9 5l12 7-12 7z', pause: 'M9 5v14M15 5v14', prev: 'M5 5v14M19 5L7 12l12 7z', next: 'M19 5v14M5 5l12 7-12 7z', shuffle: 'M3 6h3c5 0 7 12 12 12h3m-4-4 4 4-4 4M3 18h3c2 0 4-3 5-5m3-5c1-2 2-2 4-2h3m-4-4 4 4-4 4', repeat: 'M4 10V6h15l-3-3m3 3-3 3M20 14v4H5l3 3m-3-3 3-3', mute: 'M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6', volume: 'M3 9h4l5-4v14l-5-4H3zM16 8q5 4 0 8M19 5q8 7 0 14' };
+    function icon(id, k) { const el = $(id), ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'), path = document.createElementNS(ns, 'path'); svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true'); path.setAttribute('d', paths[k]); svg.appendChild(path); while (el.firstChild)
+        el.removeChild(el.firstChild); el.appendChild(svg); }
+    for (const k of ['prev', 'next', 'shuffle', 'repeat'])
+        icon(k, k);
+
+    function pieces(data) {
+        if(data && data._pieces) return data;
+        return rope([{data, start:0, length:data.length, gain:1}]);
+    }
+    function rope(parts) {
+        parts=parts.filter(p=>p.length>0); let length=0; const ends=parts.map(p=>length+=p.length);
+        function at(i){if(i<0||i>=length)return 0;let l=0,r=ends.length-1;while(l<r){let m=(l+r)>>1;if(i<ends[m])r=m;else l=m+1;}let p=parts[l];return p.data[p.start+i-(l?ends[l-1]:0)]*p.gain;}
+        function sub(l=0,r=length){l=Math.max(0,Math.min(length,l));r=Math.max(l,Math.min(length,r));let out=[],pos=0;for(const p of parts){let a=Math.max(l,pos),b=Math.min(r,pos+p.length);if(b>a)out.push({data:p.data,start:p.start+a-pos,length:b-a,gain:p.gain});pos+=p.length;if(pos>=r)break;}return rope(out);}
+        return new Proxy({_pieces:parts,length,byteLength:parts.length*64,subarray:sub,slice:sub,at,materialize(){let d=new Float32Array(length),pos=0;for(const p of parts){let src=p.data.subarray(p.start,p.start+p.length);if(p.gain===1)d.set(src,pos);else for(let j=0;j<src.length;j++)d[pos+j]=src[j]*p.gain;pos+=p.length;}return d;}},{get(t,k){if(typeof k==='string'&&/^\d+$/.test(k))return at(+k);return t[k];}});
+    }
+    const waveCache=new WeakMap();
+    function peakPair(d,l,r){let cache=waveCache.get(d);if(!cache){cache=new Map();waveCache.set(d,cache);}let key=l+':'+r;if(cache.has(key))return cache.get(key);let lo=0,hi=0;for(let j=l,step=Math.max(1,Math.floor((r-l)/256));j<r;j+=step){let v=d[j];lo=Math.min(lo,v);hi=Math.max(hi,v);}if(cache.size>=8192)cache.clear();let result=[lo,hi];cache.set(key,result);return result;}
+    let tracks = ['柔和白噪音', '深夜雨聲氛圍', '微風與低頻流水'].map((name, k) => { let data = new Float32Array(R * 12), low = 0, slow = 0; for (let i = 0; i < data.length; i++) {
+        let w = Math.random() * 2 - 1;
+        low = .94 * low + .06 * w;
+        slow = .998 * slow + .002 * w;
+        data[i] = (k === 0 ? .16 * w + .45 * low : k === 1 ? .10 * w + .65 * low + .2 * slow : .08 * w + .25 * low + 2 * slow) * (0.85 + .15 * Math.sin(i / R * 1.1));
+    } return { id: 'demo' + k, name, data, duration: 12 }; });
+    const demos = tracks.slice();
+    let current = tracks[0].id, ctx, gain, filter, source = null, playing = false, offset = 0, started = 0, serial = 0, muted = false, deadline = 0, raf = 0, previewSource = null, previewGain = null, previewSerial = 0, seeking = false, pending = false, retiring = null;
+    let media = null, mediaURL = null, mediaNode = null, mediaTrack = null, directMedia = false;
+    function clearMedia() { if(media){media.onended=null;media.onerror=null;media.onloadedmetadata=null;media.pause();media.removeAttribute('src');media.load();} if(mediaURL) URL.revokeObjectURL(mediaURL);mediaURL=null;mediaTrack=null;directMedia=false; }
+    function metadata(file) { return new Promise((resolve,reject)=>{const el=document.createElement('audio'), url=URL.createObjectURL(file); let timer; function done(err){clearTimeout(timer);const d=el.duration;el.onloadedmetadata=el.onerror=null;el.removeAttribute('src');el.load();URL.revokeObjectURL(url);err?reject(err):resolve(d);} el.preload='metadata';el.onloadedmetadata=()=>done(Number.isFinite(el.duration)&&el.duration>0?null:Error('無法取得音訊長度'));el.onerror=()=>done(Error('不支援的音訊格式'));timer=setTimeout(()=>done(Error('讀取音訊逾時')),20000);el.src=url;}); }
+    const track = () => tracks.find(t => t.id === current);
+    async function audio() { if (!ctx) {
+        ctx = new (window.AudioContext || window.webkitAudioContext)();
+        gain = ctx.createGain();
+        filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        gain.connect(filter);
+        filter.connect(ctx.destination);
+        ctx.addEventListener('statechange', () => { sync(); if (ctx.state === 'running')
+            tick(); });
+    } filter.frequency.value = settings.soft ? 3200 : 20000; if (ctx.state !== 'running')
+        await ctx.resume(); if(ctx.state!=='running')throw Error('音訊引擎未啟動，請再次按播放'); return ctx; }
+    function buffer(data) { let b = ctx.createBuffer(1, data.length, R); let out=b.getChannelData(0); if(data._pieces){let pos=0;for(const p of data._pieces){let src=p.data.subarray(p.start,p.start+p.length);if(p.gain===1)out.set(src,pos);else for(let j=0;j<src.length;j++)out[pos+j]=src[j]*p.gain;pos+=p.length;}}else out.set(data);return b; }
+    async function decodePCM16(file){let h=new DataView(await file.slice(0,12).arrayBuffer());if(h.byteLength<12||h.getUint32(0)!==0x52494646||h.getUint32(8)!==0x57415645)return null;let pos=12,channels=0,rate=0,align=0,format=0,bits=0;while(pos+8<=file.size){let v=new DataView(await file.slice(pos,pos+8).arrayBuffer()),id=v.getUint32(0),n=v.getUint32(4,true);pos+=8;if(pos+n>file.size)return null;if(id===0x666d7420&&n>=16){let f=new DataView(await file.slice(pos,pos+16).arrayBuffer());format=f.getUint16(0,true);channels=f.getUint16(2,true);rate=f.getUint32(4,true);align=f.getUint16(12,true);bits=f.getUint16(14,true);}if(id===0x64617461){if(format!==1||bits!==16||!channels||!rate||align!==channels*2)return null;let frames=Math.floor(n/align),total=Math.round(frames*R/rate),parts=[];for(let start=0;start<total;start+=262144){let count=Math.min(262144,total-start),first=Math.floor(start*rate/R),last=Math.min(frames,Math.floor((start+count-1)*rate/R)+2),v=new DataView(await file.slice(pos+first*align,pos+last*align).arrayBuffer()),d=new Float32Array(count);for(let i=0;i<count;i++){let x=(start+i)*rate/R-first,j=Math.min(last-first-1,Math.floor(x)),k=Math.min(last-first-1,j+1),f=x-Math.floor(x);for(let c=0;c<channels;c++)d[i]+=(v.getInt16(j*align+c*2,true)*(1-f)+v.getInt16(k*align+c*2,true)*f)/(32768*channels);}parts.push({data:d,start:0,length:count,gain:1});await new Promise(r=>setTimeout(r,0));}return rope(parts);}pos+=n+(n%2);}return null;}
+    async function decode(file) { await audio(); let segmented=await decodePCM16(file);if(segmented)return segmented; let b = await ctx.decodeAudioData(await (file.arrayBuffer ? file.arrayBuffer() : new Promise((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(r.result); r.onerror = () => reject(Error('讀取檔案失敗')); r.readAsArrayBuffer(file); }))); let n = Math.round(b.duration * R), out = new Float32Array(n); if (!n)
+        throw Error('空音訊'); for (let c = 0; c < b.numberOfChannels; c++) {
+        let d = b.getChannelData(c);
+        for (let i = 0; i < n; i++) {
+            let x = i * b.sampleRate / R, j = Math.min(d.length - 1, Math.floor(x));
+            out[i] += (d[j] + (d[Math.min(j + 1, d.length - 1)] - d[j]) * (x - j)) / b.numberOfChannels;
+        }
+    } return out; }
+    async function pcm(t) { if (!t)
+        throw Error('沒有曲目'); if (!t.data) {
+        if (!t.file)
+            throw Error('請重新匯入原始音訊');
+        t.data = await decode(t.file);
+        t.duration = t.data.length / R;
+    } return t.data; }
+    function release() { for (const t of tracks)
+        if (t.file && t.id !== current && t.id !== editTrackId)
+            t.data = null; }
+    function position() { if(mediaTrack && media) return media.readyState ? media.currentTime : offset; var _a; return clamp(offset + (playing && ctx ? ctx.currentTime - started : 0), 0, ((_a = track()) === null || _a === void 0 ? void 0 : _a.duration) || 0); }
+    function ramp(node, v, sec = .25) { if(directMedia && media && node===gain){media.volume=clamp(v,0,1);return;} if (!ctx || !node)
+        return; let p = node.gain, n = ctx.currentTime; p.cancelScheduledValues(n); p.setValueAtTime(p.value, n); p.linearRampToValueAtTime(v, n + sec); }
+    function target() { return muted ? 0 : settings.volume; }
+    function stop(fade = false) { clearMedia(); serial++; pending = false; if (retiring) {
+        try {
+            retiring.stop();
+            retiring.disconnect();
+        }
+        catch (_a) { }
+        retiring = null;
+    } let s = source; source = null; if (s) {
+        s.onended = null;
+        try {
+            if (fade) {
+                ramp(gain, 0);
+                retiring = s;
+                s.onended = () => { try {
+                    s.disconnect();
+                }
+                catch (_a) { } if (retiring === s)
+                    retiring = null; };
+                s.stop(ctx.currentTime + .25);
+            }
+            else {
+                s.stop();
+                s.disconnect();
+            }
+        }
+        catch (_b) { }
+    } playing = false; }
+    async function play() { let t = track(); if (!t || playing || pending)
+        return; if(muted||settings.volume<=0){toast('目前為靜音，請調整音量');} pending = true; let token = ++serial; sync(); try {
+        if(!settings.soft && (t.file || (t.data && t.data.length <= R*120))){
+            const blob=t.file || playbackWav(t.data);
+            if(mediaNode){clearMedia();media=null;mediaNode=null;}
+            if(!media){media=document.createElement('audio');media.preload='auto';}
+            clearMedia();directMedia=true;mediaTrack=t.id;mediaURL=URL.createObjectURL(blob);media.src=mediaURL;
+            media.muted=false;media.volume=target();
+            const resumeAt=offset>=t.duration-.01?0:offset;
+            media.onloadedmetadata=()=>{if(token===serial && resumeAt>0)media.currentTime=resumeAt;};
+            media.onended=()=>{if(token!==serial)return;stop();offset=0;if(settings.repeat===2)play();else if(settings.repeat===1||tracks.indexOf(t)<tracks.length-1||settings.shuffle)change(1,true);else sync();};
+            media.onerror=()=>{if(token===serial){stop();sync();toast('媒體播放失敗，請確認音訊格式');}};
+            await media.play();if(token!==serial)return;pending=false;playing=true;sync();tick();return;
+        }
+        if(media && !mediaNode){clearMedia();media=null;}
+        await audio();
+        if(t.file){
+            if(token!==serial || current!==t.id)return;
+            if(!media){media=document.createElement('audio');media.preload='auto';mediaNode=ctx.createMediaElementSource(media);mediaNode.connect(gain);}
+            clearMedia();mediaTrack=t.id;mediaURL=URL.createObjectURL(t.file);media.src=mediaURL;
+            const resumeAt=offset>=t.duration-.01?0:offset; if(resumeAt>0){media.onloadedmetadata=()=>{if(token===serial)media.currentTime=resumeAt;};}
+            media.onended=()=>{if(mediaTrack!==t.id)return;stop();offset=0;if(settings.repeat===2)play();else if(settings.repeat===1||tracks.indexOf(t)<tracks.length-1||settings.shuffle)change(1,true);else sync();};
+            media.onerror=()=>{if(mediaTrack===t.id){stop();toast('音訊播放失敗');sync();}};
+            gain.gain.cancelScheduledValues(ctx.currentTime);gain.gain.setValueAtTime(0,ctx.currentTime);gain.gain.linearRampToValueAtTime(target(),ctx.currentTime+.25);
+            await media.play();if(token!==serial)return;pending=false;playing=true;sync();tick();return;
+        }
+        let d = await pcm(t);
+        if (token !== serial || current !== t.id)
+            return;
+        stop(); token = serial;
+        if (offset >= d.length / R - .01)
+            offset = 0;
+        source = ctx.createBufferSource();
+        source.buffer = buffer(d);
+        source.connect(gain);
+        gain.gain.cancelScheduledValues(ctx.currentTime);
+        gain.gain.setValueAtTime(0, ctx.currentTime);
+        gain.gain.linearRampToValueAtTime(target(),ctx.currentTime+.25);
+        started = ctx.currentTime;
+        playing = true;
+        let s = source;
+        s.onended = () => { if (source !== s)
+            return; source = null; try {
+            s.disconnect();
+        }
+        catch (_a) { } playing = false; offset = 0; if (settings.repeat === 2)
+            play();
+        else if (settings.repeat === 1 || tracks.indexOf(t) < tracks.length - 1 || settings.shuffle)
+            change(1, true);
+        else
+            sync(); };
+        s.start(0, offset);
+        sync();
+        tick();
+    }
+    catch (e) {
+        if (token === serial) {
+            pending = false;
+            stop();
+            toast(e.message);
+            sync();
+        }
+    } }
+    function pause() { if (!playing && !pending)
+        return; offset = position(); stop(true); sync(); }
+    function toggle() { if(playing&&!directMedia&&ctx&&ctx.state!=='running'){audio().then(sync).catch(e=>{stop();sync();toast(e.message);});return;} (playing || pending) ? pause() : play(); }
+    function selectTrack(id, go = playing || pending) { stop(); current = id; offset = 0; release(); render(); if (go)
+        play(); }
+    function change(dir, go = playing || pending) { if (!tracks.length)
+        return; let i = tracks.findIndex(t => t.id === current); let j = settings.shuffle && tracks.length > 1 ? (i + 1 + Math.floor(Math.random() * (tracks.length - 1))) % tracks.length : (i + dir + tracks.length) % tracks.length; selectTrack(tracks[j].id, go); }
+    function seek(v) { var _a; let was = playing || pending; stop(); offset = clamp(v, 0, ((_a = track()) === null || _a === void 0 ? void 0 : _a.duration) || 0); if (was)
+        play(); sync(); }
+    function sync() { let t = track(), p = position(); $('title').textContent = (t === null || t === void 0 ? void 0 : t.name) || '無曲目'; $('seek').max = (t === null || t === void 0 ? void 0 : t.duration) || 0; if (!seeking) {
+        $('seek').value = p;
+        $('elapsed').textContent = fmt(p);
+    } $('total').textContent = fmt((t === null || t === void 0 ? void 0 : t.duration) || 0); icon('play', playing || pending ? 'pause' : 'play'); $('blackplay').textContent=playing?'暫停':pending?'取消':'播放'; $('blackplay').setAttribute('aria-label',$('blackplay').textContent); icon('mute', muted ? 'mute' : 'volume'); $('shuffle').classList.toggle('chosen', settings.shuffle); $('repeat').classList.toggle('chosen', !!settings.repeat); $('repeat').title = ['關閉', '全部', '單曲'][settings.repeat]; $('repeat').setAttribute('aria-label', '循環：' + $('repeat').title); $('soft').classList.toggle('chosen', settings.soft); $('blacktitle').textContent = (t === null || t === void 0 ? void 0 : t.name) || ''; if (navigator.mediaSession) {
+        try {
+            navigator.mediaSession.playbackState = playing ? 'playing' : 'paused';
+            if ((t === null || t === void 0 ? void 0 : t.duration) > 0)
+                navigator.mediaSession.setPositionState({ duration: t.duration, position: Math.min(p, t.duration), playbackRate: 1 });
+        }
+        catch (_a) { }
+    } }
+    function timer() { let left = deadline ? Math.max(0, (deadline - Date.now()) / 1000) : 0; $('remaining').textContent = $('blackremaining').textContent = deadline ? fmt(left) : ''; const clock = new Date(); $('blacktime').textContent = ('0'+clock.getHours()).slice(-2)+':'+('0'+clock.getMinutes()).slice(-2); if (deadline && left <= 10 && playing && (gain||directMedia))
+        ramp(gain, target() * left / 10, .3); if (deadline && left <= 0) {
+        deadline = 0;
+        $('sleep').value = '0';
+        if (playing || pending) { stop(); sync(); }
+        toast('睡眠定時結束');
+    } }
+    let lastSync=0;
+    function tick() { if (raf || document.hidden)
+        return; raf = requestAnimationFrame(() => { raf = 0; if(performance.now()-lastSync>200){lastSync=performance.now();sync();} if (playing || deadline)
+        tick(); }); }
+    setInterval(timer, 500);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+    }
+    else {
+        timer();
+        sync();
+        tick();
+        draw();
+    } });
+    on('play', toggle);
+    on('prev', () => change(-1));
+    on('next', () => change(1));
+    on('shuffle', () => { settings.shuffle = !settings.shuffle; persist(); sync(); });
+    on('repeat', () => { settings.repeat = (settings.repeat + 1) % 3; persist(); sync(); toast('循環：' + $('repeat').title); });
+    on('soft', () => { settings.soft = !settings.soft; if(playing||pending){offset=position();stop();play();} if (filter)
+        filter.frequency.setTargetAtTime(settings.soft ? 3200 : 20000, ctx.currentTime, .05); persist(); sync(); });
+    $('volume').value = settings.volume;
+    $('volume').oninput = e => { settings.volume = +e.target.value; persist(); if (playing)
+        ramp(gain, target()); };
+    on('mute', () => { muted = !muted; if (playing)
+        ramp(gain, target()); sync(); });
+    $('seek').oninput = e => { seeking = true; $('elapsed').textContent = fmt(+e.target.value); };
+    $('seek').onchange = e => { seeking = false; seek(+e.target.value); };
+    $('seek').addEventListener('pointercancel', () => { seeking = false; sync(); });
+    $('sleep').onchange = e => { deadline = +e.target.value ? Date.now() + +e.target.value * 60000 : 0; if (playing)
+        ramp(gain, target()); timer(); tick(); };
+    let editTrackId = tracks[0].id, editChannelData = pieces(tracks[0].data), editName = tracks[0].name, a = 0, b = 12, head = 0, viewStart = 0, clipboard = null, undo = [], redo = [], loopPreview = false, importMode = 'play', editToken = 0;
+    const duration = () => editChannelData.length / R;
+    function render() { saveSoon(); let list = $('list'); while (list.firstChild)
+        list.removeChild(list.firstChild); for (const t of tracks) {
+        let row = document.createElement('div');
+        row.className = 'track';
+        for (const [label, fn] of [[t.name, () => selectTrack(t.id, true)], ['改名', () => dialog('改名', t.name, v => { if (v.trim()) {
+                    t.name = v.trim();
+                    render();
+                } })], ['移除', () => { var _a; if (current === t.id) {
+                    stop();
+                    offset = 0;
+                    current = (_a = tracks.find(x => x !== t)) === null || _a === void 0 ? void 0 : _a.id;
+                } tracks = tracks.filter(x => x !== t); render(); }]]) {
+            let el = document.createElement('button');
+            el.textContent = label;
+            el.onclick = fn;
+            row.append(el);
+        }
+        if (t.id === current)
+            row.firstChild.classList.add('chosen');
+        list.append(row);
+    } sync(); if (navigator.mediaSession && window.MediaMetadata)
+        try {
+            navigator.mediaSession.metadata = track() ? new MediaMetadata({ title: track().name, artist: '白噪音' }) : null;
+        }
+        catch (_a) { } }
+    function openLayer(id) { if ($(id).classList.contains('active'))
+        return; $(id).classList.add('active'); try {
+        history.pushState({ layer: id }, '');
+    }
+    catch (e) { } }
+    function hideLayer(id) { $(id).classList.remove('active'); if(id==='black'){clearTimeout(hold);down=null;lastTap=0;} }
+    function closeLayer(id) { var _a; hideLayer(id); if (((_a = history.state) === null || _a === void 0 ? void 0 : _a.layer) === id)
+        history.back(); }
+    window.addEventListener('popstate', () => { if ($('black').classList.contains('active')) { if (!history.state || history.state.layer !== 'black') { try { history.pushState({layer:'black'}, ''); } catch(e) {} } return; } var _a; for (const id of ['dialog', 'export'])
+        if ($(id).classList.contains('active') && ((_a = history.state) === null || _a === void 0 ? void 0 : _a.layer) !== id) {
+            hideLayer(id);
+            break;
+        } });
+    document.querySelectorAll('[data-close]').forEach(el => el.onclick = () => closeLayer(el.dataset.close));
+    let dialogFn;
+    function dialog(title, value, fn, type = 'text') { $('dialogTitle').textContent = title; $('dialogInput').type = type; $('dialogInput').step = 'any'; $('dialogInput').value = value; dialogFn = fn; openLayer('dialog'); $('dialogInput').focus(); }
+    on('dialogOK', () => { let v = $('dialogInput').value; closeLayer('dialog'); dialogFn === null || dialogFn === void 0 ? void 0 : dialogFn(v); });
+    on('screen', () => { lastTap=0; openLayer('black'); sync(); timer(); });
+    $('blackfull').hidden=true;
+    let hold, miniTimer, lastTap = 0, down;
+    function mini() { $('mini').style.visibility = 'visible'; }
+    $('black').addEventListener('pointerdown', e => { clearTimeout(hold); down=null; if (e.target.closest('button')) { lastTap=0; return; } down = [e.clientX, e.clientY]; hold = setTimeout(() => { down = null; closeLayer('black'); }, 600); });
+    $('black').addEventListener('pointermove', e => { if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 12) {
+        clearTimeout(hold);
+        down = null;
+    } });
+    $('black').addEventListener('pointerup', e => { clearTimeout(hold); if(e.target.closest('button')) { down=null; lastTap=0; return; } if (!down)
+        return; down = null; if (Date.now() - lastTap < 350) {
+        lastTap = 0;
+        closeLayer('black');
+    }
+    else {
+        lastTap = Date.now();
+        mini();
+    } });
+    $('black').addEventListener('pointercancel', () => { clearTimeout(hold); down = null; });
+    on('blackplay', toggle);
+    on('blackprev', () => change(-1));
+    on('blacknext', () => change(1));
+    // 系統退出全螢幕時保留黑色播放介面。
+
+    if (navigator.mediaSession) {
+        for (const [k, f] of Object.entries({ play, pause, previoustrack: () => change(-1), nexttrack: () => change(1), seekto: e => seek(e.seekTime), seekbackward: e => seek(position() - (e.seekOffset || 10)), seekforward: e => seek(position() + (e.seekOffset || 10)) }))
+            try {
+                navigator.mediaSession.setActionHandler(k, f);
+            }
+            catch (_b) { }
+    }
+    function download(blob, name) { let url = URL.createObjectURL(blob), el = document.createElement('a'); el.href = url; el.download = name; document.body.append(el); el.click(); el.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000); }
+    on('saveList', async () => { let blob = new Blob([JSON.stringify({ version: 1, tracks: tracks.map(t => { var _a; return ({ id: t.id, name: t.name, duration: t.duration, fileName: (_a = t.file) === null || _a === void 0 ? void 0 : _a.name }); }) }, null, 2)], { type: 'application/json' }); try {
+        if (window.showSaveFilePicker) {
+            let h = await showSaveFilePicker({ suggestedName: 'mono_playlist.json', types: [{ description: 'JSON', accept: { 'application/json': ['.json'] } }] });
+            let w = await h.createWritable();
+            await w.write(blob);
+            await w.close();
+            toast('已儲存');
+            return;
+        }
+    }
+    catch (e) {
+        if (e.name === 'AbortError')
+            return;
+    } download(blob, 'mono_playlist.json'); });
+    on('loadList', () => $('jsonFile').click());
+    $('jsonFile').onchange = async (e) => { var _a; try {
+        let f = e.target.files[0];
+        if (!f)
+            return;
+        if (f.size > 1024 * 1024)
+            throw Error('清單過大');
+        let j = JSON.parse(await f.text());
+        if (!Array.isArray(j.tracks))
+            throw Error('清單格式錯誤');
+        let old = tracks;
+        stop();
+        tracks = j.tracks.slice(0, 500).filter(t => t && typeof t.name === 'string').map(t => { let found = old.find(x => x.id === t.id) || demos.find(x => x.id === t.id); return found ? Object.assign(Object.assign({}, found), { name: t.name }) : { id: uid(), name: t.name, duration: Math.max(0, Number.isFinite(+t.duration) ? +t.duration : 0) }; });
+        current = (_a = tracks[0]) === null || _a === void 0 ? void 0 : _a.id;
+        offset = 0;
+        render();
+        toast('已載入中繼資料；缺少音訊須重新匯入');
+    }
+    catch (err) {
+        toast(err.message);
+    }
+    finally {
+        e.target.value = '';
+    } };
+    on('import', () => { importMode = 'play'; $('audioFile').click(); });
+    on('editImport', () => { importMode = 'edit'; $('audioFile').click(); });
+    $('audioFile').onchange = async (e) => { let f = e.target.files[0], mode = importMode; e.target.value = ''; if (!f)
+        return; try {
+        let token = mode === 'edit' ? ++editToken : 0;
+        let data = mode === 'edit' ? await decode(f) : null, t = { id: uid(), name: f.name.replace(/\.[^.]+$/, ''), file: f, data, duration: data ? data.length/R : await metadata(f) };
+        if (mode === 'edit') {
+            if (token !== editToken)
+                return;
+            setEdit(t, data);
+        }
+        else {
+            let missing = tracks.find(x => !x.data && !x.file && x.name === t.name);
+            if (missing)
+                Object.assign(missing, { file: f, data, duration: t.duration });
+            else
+                tracks.push(t);
+            release();
+            render();
+        }
+        toast('匯入完成');
+    }
+    catch (err) {
+        toast(err.message);
+    } };
+    function setEdit(t, d) { stopPreview(); editTrackId = t.id; editName = t.name; editChannelData = pieces(d); a = 0; b = duration(); head = 0; viewStart = 0; undo = []; redo = []; release(); draw(); }
+    on('loadCurrent', async () => { let t = track(), token = ++editToken; try {
+        if (!t)
+            return;
+        let d = await pcm(t);
+        if (token === editToken)
+            setEdit(t, d);
+    }
+    catch (e) {
+        toast(e.message);
+    } });
+    function tab(edit) { $('studio').hidden=true; $('studioTab').classList.remove('chosen'); stopMix(); $('player').hidden = edit; $('editor').hidden = !edit; $('pt').classList.toggle('chosen', !edit); $('et').classList.toggle('chosen', edit); if (edit)
+        draw(); }
+    on('pt', () => tab(false));
+    on('et', () => tab(true));
+    const canvas = $('wave'), g = canvas.getContext('2d');
+    function span() { return duration() / +$('zoom').value; }
+    function draw() { saveSoon(); let w = canvas.clientWidth || 260, h = 180, dpr = Math.min(2, devicePixelRatio || 1); canvas.width = Math.round(w * dpr); canvas.height = h * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); let s = span() || .1; viewStart = clamp(viewStart, 0, Math.max(0, duration() - s)); let x = t => (t - viewStart) / s * w; g.fillStyle = '#eeece6'; g.fillRect(0, 0, w, h); g.fillStyle = '#C96A4B33'; g.fillRect(x(a), 0, x(b) - x(a), h); g.strokeStyle = '#6F6D67'; g.beginPath(); for (let i = 0; i < w; i++) {
+        let l = Math.floor((viewStart + i / w * s) * R), r = Math.min(editChannelData.length, Math.ceil((viewStart + (i + 1) / w * s) * R)), lo = 0, hi = 0;
+        [lo,hi]=peakPair(editChannelData,l,r);
+        g.moveTo(i, h / 2 - hi * h * .48);
+        g.lineTo(i, h / 2 - lo * h * .48);
+    } g.stroke(); g.fillStyle = '#C96A4B'; for (const t of [a, b]) {
+        g.fillRect(x(t) - 1, 0, 2, h);
+        g.fillRect(x(t) - 5, h / 2 - 15, 10, 30);
+    } g.fillStyle = '#1A1A1A'; g.fillRect(x(head), 0, 1, h); $('editTitle').textContent = editName; $('editDuration').textContent = duration().toFixed(2) + ' 秒'; $('startTime').textContent = a.toFixed(2) + '秒'; $('endTime').textContent = b.toFixed(2) + '秒'; $('headTime').textContent = '▶ ' + head.toFixed(2); $('clipboard').textContent = '剪貼簿：' + (clipboard ? (clipboard.length / R).toFixed(2) + '秒' : '空'); $('undo').disabled = !undo.length; $('redo').disabled = !redo.length; }
+    function bounds() { a = clamp(a, 0, duration()); b = clamp(b, a, duration()); head = clamp(head, 0, duration()); }
+    function edge(which, v) { if (!Number.isFinite(v))
+        return; let min = Math.min(.1, duration()); if (b - a < min) {
+        if (which === 'a')
+            b = Math.min(duration(), Math.max(b, v + min));
+        else
+            a = Math.max(0, Math.min(a, v - min));
+    } if (which === 'a')
+        a = clamp(v, 0, Math.max(0, b - min));
+    else
+        b = clamp(v, Math.min(duration(), a + min), duration()); draw(); }
+    $('zoom').onchange = () => { viewStart = (head || a) - span() / 2; draw(); };
+    let drag = null;
+    function timeAt(e) { let r = canvas.getBoundingClientRect(); return clamp(viewStart + (e.clientX - r.left) / Math.max(1, r.width) * span(), 0, duration()); }
+    canvas.addEventListener('pointerdown', e => { e.preventDefault(); let t = timeAt(e), r = canvas.getBoundingClientRect(), hot = 28 / r.width * span(); drag = { id: e.pointerId, t, x: e.clientX, mode: Math.abs(t - a) < hot ? 'a' : Math.abs(t - b) < hot ? 'b' : 'new', moved: false }; try {
+        canvas.setPointerCapture(e.pointerId);
+    }
+    catch (_a) { } });
+    window.addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id)
+        return; let t = timeAt(e); if (Math.abs(e.clientX - drag.x) > 4)
+        drag.moved = true; if (!drag.moved)
+        return; if (drag.mode === 'new') {
+        a = Math.min(t, drag.t);
+        b = Math.max(t, drag.t);
+        if (b - a < .1) {
+            b = Math.min(duration(), a + .1);
+            a = Math.max(0, b - .1);
+        }
+        draw();
+    }
+    else
+        edge(drag.mode, t); });
+    function endDrag(e) { if (!drag || e.pointerId !== drag.id)
+        return; if (e.type === 'pointerup' && !drag.moved) {
+        head = timeAt(e);
+        draw();
+    } drag = null; }
+    for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture'])
+        window.addEventListener(ev, endDrag);
+    window.addEventListener('resize', draw);
+    window.addEventListener('orientationchange', draw);
+    on('startTime', () => dialog('起點秒數', a, v => edge('a', +v), 'number'));
+    on('endTime', () => dialog('終點秒數', b, v => edge('b', +v), 'number'));
+    document.querySelectorAll('[data-nudge]').forEach(el => el.onclick = () => edge($('edge').value, ($('edge').value === 'a' ? a : b) + +el.dataset.nudge));
+    on('all', () => { a = 0; b = duration(); draw(); });
+    on('clear', () => { a = b = head; draw(); });
+    function selection() { let l = Math.round(a * R), r = Math.round(b * R); if (r - l < Math.min(R * .1, editChannelData.length))
+        throw Error('請選取至少 0.1 秒'); return [l, r]; }
+    function snapshot() { return { data: editChannelData, a, b, head }; }
+    function restore(s) { editChannelData = s.data; a = s.a; b = s.b; head = s.head; bounds(); draw(); }
+    function commit(d) { if (!d.length)
+        throw Error('不可刪除全部音訊'); stopPreview(); undo.push(snapshot()); while (undo.length > 6 || (undo.length && undo.reduce((n,x)=>n+x.data.byteLength,0)>96*1024*1024))
+        undo.shift(); redo = []; editChannelData = pieces(d); bounds(); draw(); buzz(); }
+    function guarded(fn) { return () => { try {
+        fn();
+    }
+    catch (e) {
+        toast(e.message);
+    } }; }
+    function join(x,y,cross=0){x=pieces(x);y=pieces(y);let n=Math.min(Math.round(cross*R),x.length,y.length);if(!n)return rope(x._pieces.concat(y._pieces));let d=new Float32Array(n);for(let i=0;i<n;i++){let f=(i+1)/(n+1);d[i]=x[x.length-n+i]*(1-f)+y[i]*f;}return rope(x.subarray(0,x.length-n)._pieces.concat(pieces(d)._pieces,y.subarray(n)._pieces));}
+    function remove(copy) { let [l, r] = selection(); if (r - l === editChannelData.length)
+        throw Error('不可刪除全部音訊'); if (copy)
+        clipboard = editChannelData.slice(l, r); commit(join(editChannelData.subarray(0, l), editChannelData.subarray(r))); a = b = head = l / R; bounds(); draw(); }
+    on('copy', guarded(() => { let [l, r] = selection(); clipboard = editChannelData.slice(l, r); draw(); buzz(); }));
+    on('cut', guarded(() => remove(true)));
+    on('delete', guarded(() => remove(false)));
+    function paste(end) { if (!clipboard)
+        throw Error('剪貼簿為空'); let i = end ? editChannelData.length : Math.round(head * R); commit(join(join(editChannelData.subarray(0, i), clipboard, settings.cross), editChannelData.subarray(i), settings.cross)); }
+    on('paste', guarded(() => paste(false)));
+    on('append', guarded(() => paste(true)));
+    on('double', guarded(() => { let [l, r] = selection(); commit(join(join(editChannelData.subarray(0, r), editChannelData.subarray(l, r)), editChannelData.subarray(r))); }));
+    on('normalize', guarded(()=>{let [l,r]=selection(),d=pieces(editChannelData),sel=d.subarray(l,r),peak=0;for(let i=0;i<sel.length;i++)peak=Math.max(peak,Math.abs(sel[i]));if(!peak)throw Error('選區無聲');commit(rope(d.subarray(0,l)._pieces.concat(sel._pieces.map(p=>Object.assign({},p,{gain:p.gain*.9/peak})),d.subarray(r)._pieces)));}));
+    function fade(out){let [l,r]=selection(),d=pieces(editChannelData),n=Math.min(r-l,Math.round(+$('fade').value*R)),start=out?r-n:l,chunk=new Float32Array(n);for(let i=0;i<n;i++)chunk[i]=d[start+i]*(out?n-1-i:i)/Math.max(1,n-1);commit(rope(d.subarray(0,start)._pieces.concat(pieces(chunk)._pieces,d.subarray(start+n)._pieces)));}
+    on('fadeIn', guarded(() => fade(false)));
+    on('fadeOut', guarded(() => fade(true)));
+    on('undo', () => { if (undo.length) {
+        stopPreview();
+        redo.push(snapshot());
+        restore(undo.pop());
+    } });
+    on('redo', () => { if (redo.length) {
+        stopPreview();
+        undo.push(snapshot());
+        restore(redo.pop());
+    } });
+    $('cross').value = settings.cross;
+    $('cross').onchange = () => { settings.cross = +$('cross').value; persist(); };
+    function stopPreview() { previewSerial++; if (previewSource) {
+        previewSource.onended = null;
+        try {
+            previewSource.stop();
+            previewSource.disconnect();
+            previewGain.disconnect();
+        }
+        catch (_a) { }
+        previewSource = null;
+    } $('preview').textContent = '預覽選區'; }
+    on('previewLoop', () => { loopPreview = !loopPreview; $('previewLoop').classList.toggle('chosen', loopPreview); if (previewSource)
+        previewSource.loop = loopPreview; });
+    on('preview', async () => { if (previewSource) {
+        stopPreview();
+        return;
+    } let token = ++previewSerial; try {
+        let [l, r] = selection();
+        if(target()<=0)throw Error('目前靜音或音量為零，請調整播放頁音量');
+        await audio();
+        if(ctx.state!=='running')throw Error('音訊尚未啟用，請再次點擊預覽');
+        if (token !== previewSerial)
+            return;
+        previewSource = ctx.createBufferSource();
+        previewGain = ctx.createGain();
+        previewGain.gain.value = target();
+        previewSource.buffer = buffer(editChannelData.slice(l, r));
+        previewSource.loop = loopPreview;
+        previewSource.connect(previewGain);
+        previewGain.connect(filter);
+        previewSource.onended = stopPreview;
+        previewSource.start();
+        $('preview').textContent = '停止預覽';
+    }
+    catch (e) {
+        toast(e.message);
+    } });
+    on('playEdit', () => { if(!editChannelData.length){toast('沒有可播放的音訊');return;} if(target()<=0){toast('目前靜音或音量為零，請調整播放頁音量');tab(false);return;} stopPreview(); const t={id:uid(),name:editName,data:editChannelData,duration:duration()}; tracks.push(t); tab(false); selectTrack(t.id,true); });
+    on('saveEdit', () => dialog('另存曲名', editName + '（剪輯）', v => { tracks.push({ id: uid(), name: v.trim() || editName, data: editChannelData, duration: duration() }); render(); toast('已加入播放清單'); }));
+    on('exportOpen', () => { $('filename').value = editName; openLayer('export'); });
+    function name() { return $('filename').value.replace(/[\\/:*?"<>|\x00-\x1f]/g, '_').trim() || '白噪音'; }
+    function playbackWav(d) { if(d.length*2>0xffffffff-36)throw Error('超出標準 WAV 格式容量，請分段匯出'); let buf = new ArrayBuffer(44), v = new DataView(buf); let str = (o, s) => { for (let i = 0; i < s.length; i++)
+        v.setUint8(o + i, s.charCodeAt(i)); }; str(0, 'RIFF'); v.setUint32(4, 36 + d.length * 2, true); str(8, 'WAVE'); str(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, R, true); v.setUint32(28, R * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); str(36, 'data'); v.setUint32(40, d.length * 2, true); let parts=[buf];for(let i=0;i<d.length;i+=262144){let n=Math.min(262144,d.length-i),chunk=new ArrayBuffer(n*2),dv=new DataView(chunk);for(let j=0;j<n;j++)dv.setInt16(j*2,Math.round(clamp(d[i+j],-1,1)*32767),true);parts.push(chunk);}return new Blob(parts,{type:'audio/wav'}); }
+    async function wav(d) { if(d.length*2>0xffffffff-36)throw Error('超出標準 WAV 格式容量，請分段匯出'); let buf = new ArrayBuffer(44), v = new DataView(buf); let str = (o, s) => { for (let i = 0; i < s.length; i++)
+        v.setUint8(o + i, s.charCodeAt(i)); }; str(0, 'RIFF'); v.setUint32(4, 36 + d.length * 2, true); str(8, 'WAVE'); str(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, R, true); v.setUint32(28, R * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); str(36, 'data'); v.setUint32(40, d.length * 2, true); let parts=[buf];for(let i=0;i<d.length;i+=262144){let n=Math.min(262144,d.length-i),chunk=new ArrayBuffer(n*2),dv=new DataView(chunk);for(let j=0;j<n;j++)dv.setInt16(j*2,Math.round(clamp(d[i+j],-1,1)*32767),true);parts.push(chunk);await new Promise(r=>setTimeout(r,0));}return new Blob(parts,{type:'audio/wav'}); }
+    on('wav', async () => {let btn=$('wav');if(btn.disabled||$('mp3').disabled)return;btn.disabled=true;try{let d=editChannelData,filename=name();toast('WAV 編碼中');download(await wav(d),filename+'.wav');toast('WAV 已產生');closeLayer('export');}catch(e){toast(e.message);}finally{btn.disabled=false;}});
+    let lamePromise;
+    function lame() { if (window.lamejs)
+        return Promise.resolve(window.lamejs); if (lamePromise)
+        return lamePromise; lamePromise = new Promise((resolve, reject) => { let s = document.createElement('script'), t = setTimeout(() => { s.remove(); reject(Error('MP3 編碼器載入逾時，請改用 WAV')); }, 6000); s.src = 'https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js'; s.onload = () => { clearTimeout(t); window.lamejs ? resolve(window.lamejs) : reject(Error('MP3 編碼器不可用')); }; s.onerror = () => { clearTimeout(t); s.remove(); reject(Error('離線無法載入 MP3，請改用 WAV')); }; document.head.append(s); }).catch(e => { lamePromise = null; throw e; }); return lamePromise; }
+    on('mp3', async () => { let btn = $('mp3'); if (btn.disabled || $('wav').disabled)
+        return; btn.disabled = true; let d = editChannelData, filename = name(); try {
+        let lib = await lame(), enc = new lib.Mp3Encoder(1, R, 96), parts = [];
+        for (let i = 0; i < d.length; i += 1152) {
+            let n = Math.min(1152, d.length - i), s = new Int16Array(n);
+            for (let j = 0; j < n; j++)
+                s[j] = Math.round(clamp(d[i + j], -1, 1) * 32767);
+            let p = enc.encodeBuffer(s);
+            if (p.length)
+                parts.push(new Uint8Array(p));
+            if (i % (1152 * 32) === 0)
+                await new Promise(r => setTimeout(r, 0));
+        }
+        parts.push(new Uint8Array(enc.flush()));
+        download(new Blob(parts, { type: 'audio/mpeg' }), filename + '.mp3');
+        toast('MP3 已產生');
+        closeLayer('export');
+    }
+    catch (e) {
+        toast(e.message + '；可改用 WAV');
+    }
+    finally {
+        btn.disabled = false;
+    } });
+    let db=null,saveTimer=0,restoring=true,revision=0;
+    function pack(d){return d?pieces(d)._pieces:null;}
+    function unpack(d){return d?rope(d):null;}
+    function saveSoon(){revision++;if(restoring||!db)return;clearTimeout(saveTimer);saveTimer=setTimeout(saveProject,700);}
+    function saveProject(){if(!db||restoring)return;try{let tx=db.transaction('state','readwrite');tx.objectStore('state').put({tracks:tracks.map(t=>({id:t.id,name:t.name,duration:t.duration,file:t.file||null,data:t.file?null:pack(t.data)})),current,edit:{id:editTrackId,name:editName,data:pack(editChannelData),a,b,head},clipboard:pack(clipboard),undo:undo.map(x=>({data:pack(x.data),a:x.a,b:x.b,head:x.head})),redo:redo.map(x=>({data:pack(x.data),a:x.a,b:x.b,head:x.head}))},'project');tx.onabort=()=>toast('自動儲存失敗：儲存空間或權限不足');}catch(e){toast('自動儲存失敗：'+e.message);}}
+    function initDB(){try{let req=indexedDB.open('mono-project-v120',1);req.onupgradeneeded=()=>req.result.createObjectStore('state');req.onerror=()=>{restoring=false;toast('本地資料庫不可用');};req.onsuccess=()=>{db=req.result;let get=db.transaction('state').objectStore('state').get('project');get.onerror=()=>{restoring=false;toast('無法恢復專案');};get.onsuccess=()=>{try{let p=get.result;if(p&&revision===0){stop();tracks=p.tracks.map(t=>Object.assign({},t,{data:unpack(t.data)}));current=p.current;offset=0;editTrackId=p.edit.id;editName=p.edit.name;editChannelData=unpack(p.edit.data);a=p.edit.a;b=p.edit.b;head=p.edit.head;clipboard=unpack(p.clipboard);undo=(p.undo||[]).slice(-6).map(x=>Object.assign({},x,{data:unpack(x.data)}));redo=(p.redo||[]).slice(-6).map(x=>Object.assign({},x,{data:unpack(x.data)}));bounds();render();draw();toast('已恢復本地專案');}}catch(e){toast('恢復失敗：'+e.message);}finally{restoring=false;if(revision>0)saveSoon();}};};}catch(e){restoring=false;toast('本地資料庫不可用');}}
+    document.addEventListener('visibilitychange',()=>{if(document.hidden&&saveTimer){clearTimeout(saveTimer);saveProject();}});window.addEventListener('pagehide',()=>{if(saveTimer){clearTimeout(saveTimer);saveProject();}});
+
+    const mixNames=['白噪音','粉紅噪音','棕色噪音','藍色噪音','紫色噪音','雨聲','雷雨','海浪','溪流','營火','風聲','風扇','冷氣','森林'];
+    const mixInputs=[]; let mixSource=null,mixGain=null,mixJob=0,mixBusy=false;
+    mixNames.forEach((n,i)=>{let row=document.createElement('div');row.className='row';let label=document.createElement('span');label.textContent=n;label.style.minWidth='76px';let slider=document.createElement('input');slider.type='range';slider.min=0;slider.max=100;slider.value=i===5?65:0;slider.style.flex='1';let value=document.createElement('small');value.textContent=slider.value+'%';slider.oninput=()=>value.textContent=slider.value+'%';row.append(label,slider,value);$('mixRows').append(row);mixInputs.push(slider);});
+    function mixConfig(){return {seed:Number($('seed').value)>>>0,seconds:Number($('genSeconds').value),volumes:mixInputs.map(x=>+x.value/100),bass:+$('bass').value,treble:+$('treble').value,cross:+$('genCross').value};}
+    function noiseGenerator(c){let seed=c.seed||1, states=c.volumes.map(()=>({low:0,slow:0,pink:0,prev:0,brown:0})),lo=0,hi=0;let weights=c.volumes.reduce((a,b)=>a+b,0)||1;return function(i){let sum=0,t=i/R;for(let k=0;k<states.length;k++){if(!c.volumes[k])continue;seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;let w=(seed>>>0)/2147483648-1,z=states[k];z.low=.94*z.low+.06*w;z.slow=.998*z.slow+.002*w;z.pink=.8*z.pink+.2*w;z.brown=clamp(z.brown*.999+w*.025,-1,1);let diff=w-z.prev;z.prev=w;let v=[w,(z.low*2+z.pink+w*.25),z.brown,diff*.55,(diff-z.pink)*.45,w*.35+z.low*1.4,z.slow*8*(.2+.8*Math.pow(Math.max(0,Math.sin(t*.7)),6))+w*.15,(z.low*2+w*.12)*(.55+.45*Math.sin(t*.5)),z.pink*.8+w*.2+Math.sin(t*19)*z.low*.2,w*(Math.abs(w)>.985?.8:.08)+z.low*.4,z.low*2*(.6+.4*Math.sin(t*.9)),z.low*.8+Math.sin(t*2*Math.PI*60)*.12+w*.1,z.low*.9+Math.sin(t*2*Math.PI*120)*.06+w*.12,z.low*.7+w*.1+Math.sin(t*2*Math.PI*(1400+200*Math.sin(t)))*Math.pow(Math.max(0,Math.sin(t*1.7)),24)*.12][k];sum+=v*c.volumes[k];}sum=sum/weights*.65;lo+=.025*(sum-lo);hi+=.55*(sum-hi);return clamp(sum+(Math.pow(10,c.bass/20)-1)*lo+(Math.pow(10,c.treble/20)-1)*(sum-hi),-.98,.98);};}
+    async function makeMix(c,token){if(!c.volumes.some(v=>v>0))throw Error('請至少開啟一種音源');let n=Math.round(c.seconds*R);if(!Number.isSafeInteger(n)||n<R)throw Error('請輸入有效秒數（至少 1 秒）');let gen=noiseGenerator(c),parts=[];for(let i=0;i<n;i+=131072){if(token!==mixJob)throw Error('已取消生成');let d=new Float32Array(Math.min(131072,n-i));for(let j=0;j<d.length;j++)d[j]=gen(i+j);parts.push({data:d,start:0,length:d.length,gain:1});$('mixProgress').value=(i+d.length)/n;await new Promise(r=>setTimeout(r,0));}let out=rope(parts),m=Math.min(Math.round(c.cross*R),Math.floor(n/2));if(m){let d=new Float32Array(m);for(let j=0;j<m;j++){let f=(j+1)/m;d[j]=out[n-m+j]*(1-f)+out[j]*f;}out=rope(pieces(d)._pieces.concat(out.subarray(m,n-m)._pieces));}return out;}
+    function stopMix(){if(mixSource){try{mixSource.onended=null;mixSource.stop();mixSource.disconnect();mixGain.disconnect();}catch(e){}mixSource=null;}$('mixPreview').textContent='試聽 12 秒';}
+    on('studioTab',()=>{ $('player').hidden=true;$('editor').hidden=true;$('studio').hidden=false;$('pt').classList.remove('chosen');$('et').classList.remove('chosen');$('studioTab').classList.add('chosen');stopPreview();});
+    on('mixPreview',async()=>{if(mixSource){stopMix();return;}if(mixBusy)return;mixBusy=true;let token=++mixJob;try{if(target()<=0)throw Error('目前靜音或音量為零，請調整播放頁音量');await audio();let c=mixConfig();c.seconds=12;let d=await makeMix(c,token);if(token!==mixJob||$('studio').hidden)return;mixSource=ctx.createBufferSource();mixGain=ctx.createGain();mixGain.gain.value=target();mixSource.buffer=buffer(d);mixSource.connect(mixGain);mixGain.connect(filter);mixSource.onended=stopMix;if(ctx.state!=='running')await ctx.resume();if(ctx.state!=='running')throw Error('音訊尚未啟用，請再次試聽');mixSource.start();$('mixPreview').textContent='停止試聽';}catch(e){stopMix();toast(e.message);}finally{mixBusy=false;}});
+    on('mixGenerate',async()=>{if(mixBusy)return;stopMix();mixBusy=true;let token=++mixJob;$('mixStatus').textContent='生成中';try{let d=await makeMix(mixConfig(),token);if(token!==mixJob)return;setEdit({id:uid(),name:'自訂環境音'},d);tab(true);$('mixStatus').textContent='完成';toast('已生成：請按播放目前成品或預覽選區');}catch(e){$('mixStatus').textContent=e.message;toast(e.message);}finally{mixBusy=false;}});
+    document.querySelectorAll('[data-hours]').forEach(el=>el.addEventListener('click',()=>{$('genSeconds').value=Number(el.dataset.hours)*3600;}));
+    function longHeader(n){if(n*2>0xffffffff-36)throw Error('超出標準 WAV 容量，請選 MP3 或縮短時間');let b=new ArrayBuffer(44),v=new DataView(b);function str(o,s){for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));}str(0,'RIFF');v.setUint32(4,36+n*2,true);str(8,'WAVE');str(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,R,true);v.setUint32(28,R*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);str(36,'data');v.setUint32(40,n*2,true);return b;}
+    async function directMix(mp3,job){if(mixBusy)return;let c=job?job.config:mixConfig(),n=Math.round(c.seconds*R),m=Math.min(Math.round(c.cross*R),Math.floor(n/2)),count=n-m;if(!Number.isSafeInteger(n)||n<R||!c.volumes.some(v=>v>0)){toast('請確認時間及音源');return;}if(!job&&typeof window.showSaveFilePicker!=='function'){toast('此瀏覽器不支援直接寫入，請使用原有匯出功能');return;}let writer=null,token=++mixJob;mixBusy=true;stopMix();try{let header=mp3?null:longHeader(count),ext=mp3?'mp3':'wav',filename=$('longName').value.replace(/[\\/:*?"<>|\x00-\x1f]/g,'_').trim()||'白噪音';let handle=job?await job.directory.getFileHandle(job.name+'.wav',{create:true}):await window.showSaveFilePicker({suggestedName:filename+'.'+ext,types:[{description:ext.toUpperCase(),accept:{[mp3?'audio/mpeg':'audio/wav']:['.'+ext]}}]});let encoder=mp3?new (await lame()).Mp3Encoder(1,R,128):null;writer=await handle.createWritable();if(header)await writer.write(header);let gen=noiseGenerator(c),first=new Float32Array(m),chunk=new Int16Array(16384),used=0;async function flush(){if(!used)return;let samples=chunk.subarray(0,used);if(encoder){let bytes=encoder.encodeBuffer(samples);if(bytes.length)await writer.write(new Uint8Array(bytes));}else{let bytes=new ArrayBuffer(used*2),v=new DataView(bytes);for(let j=0;j<used;j++)v.setInt16(j*2,samples[j],true);await writer.write(bytes);}used=0;await new Promise(r=>setTimeout(r,0));}for(let i=0;i<n;i++){if(token!==mixJob)throw Error('已取消生成');let v=gen(i);if(i<m){first[i]=v;continue;}if(m&&i>=n-m){let j=i-(n-m),f=(j+1)/m;v=v*(1-f)+first[j]*f;}chunk[used++]=Math.round(clamp(v,-1,1)*32767);if(used===chunk.length){await flush();$('mixProgress').value=(i+1)/n;$('mixStatus').textContent='直接寫入 '+Math.floor((i+1)/n*100)+'%';}}await flush();if(token!==mixJob)throw Error('已取消生成');if(encoder){let tail=encoder.flush();if(tail.length)await writer.write(new Uint8Array(tail));}await writer.close();writer=null;$('mixProgress').value=1;$('mixStatus').textContent='匯出完成';toast('已儲存音訊');return true;}catch(e){if(writer)try{await writer.abort();}catch(_){}$('mixStatus').textContent=e.message;toast(e.message);}finally{mixBusy=false;}}
+    on('longWav',()=>directMix(false));on('longMp3',()=>directMix(true));
+    on('mixCancel',()=>{mixJob++;stopMix();});
+    on('mixSave',()=>{try{localStorage.setItem('mono.mix.v130',JSON.stringify(mixConfig()));toast('混音設定已儲存');}catch(e){toast('無法儲存設定');}});
+    on('mixLoad',()=>{try{let c=JSON.parse(localStorage.getItem('mono.mix.v130'));if(!c)throw Error('沒有已儲存設定');$('seed').value=c.seed;$('genSeconds').value=c.seconds;$('bass').value=c.bass;$('treble').value=c.treble;$('genCross').value=c.cross;mixInputs.forEach((x,i)=>{x.value=c.volumes[i]*100;x.oninput();});toast('已載入混音設定');}catch(e){toast(e.message);}});
+
+
+    const projectKey='mono.projects.v150';
+    function validConfig(c){return c&&Number.isSafeInteger(c.seed)&&c.seed>=0&&c.seed<=4294967295&&Number.isFinite(c.seconds)&&c.seconds>=1&&Number.isSafeInteger(Math.round(c.seconds*R))&&Array.isArray(c.volumes)&&c.volumes.length===14&&c.volumes.every(v=>Number.isFinite(v)&&v>=0&&v<=1)&&Number.isFinite(c.bass)&&Math.abs(c.bass)<=12&&Number.isFinite(c.treble)&&Math.abs(c.treble)<=12&&[0,.2,.5,2].includes(c.cross);}
+    function applyConfig(c){if(!validConfig(c))throw Error('專案參數無效');$('seed').value=c.seed;$('genSeconds').value=c.seconds;$('bass').value=c.bass;$('treble').value=c.treble;$('genCross').value=c.cross;mixInputs.forEach((x,i)=>{x.value=c.volumes[i]*100;x.oninput();});}
+    function projects(){let a=JSON.parse(localStorage.getItem(projectKey)||'[]');return Array.isArray(a)?a.filter(p=>p&&typeof p.name==='string'&&validConfig(p.config)):[];}
+    function refreshProjects(){let el=$('projectList');el.textContent='';projects().forEach(p=>{let o=document.createElement('option');o.value=p.name;o.textContent=p.name;el.append(o);});}
+    function saveProjects(a){localStorage.setItem(projectKey,JSON.stringify(a));refreshProjects();}
+    function guard(fn){return async()=>{try{await fn();}catch(e){toast(e.message||String(e));}};}
+    on('projectSave',guard(()=>{let name=$('projectName').value.trim(),c=mixConfig();if(!name||!validConfig(c))throw Error('請確認名稱及參數');saveProjects(projects().filter(p=>p.name!==name).concat({name,config:c}));$('projectList').value=name;toast('已儲存專案');}));
+    on('projectLoad',guard(()=>{let p=projects().find(p=>p.name===$('projectList').value);if(!p)throw Error('請選取專案');applyConfig(p.config);$('projectName').value=p.name;toast('已載入');}));
+    on('projectDelete',guard(()=>{saveProjects(projects().filter(p=>p.name!==$('projectList').value));toast('已移除');}));
+    on('projectBackup',guard(()=>download(new Blob([JSON.stringify({version:1,projects:projects()})],{type:'application/json'}),'mono_projects.json')));
+    on('projectRestore',()=>$('projectFile').click());
+    $('projectFile').addEventListener('change',guard(async()=>{let f=$('projectFile').files[0];$('projectFile').value='';if(!f)return;let a=JSON.parse(await f.text());if(a.version!==1||!Array.isArray(a.projects)||!a.projects.every(p=>p&&typeof p.name==='string'&&p.name.trim()&&validConfig(p.config)))throw Error('備份格式無效');let merged=new Map(projects().map(p=>[p.name,p]));a.projects.forEach(p=>merged.set(p.name,p));saveProjects(Array.from(merged.values()));toast('專案已合併還原');}));
+    function measure(c,n){let gen=noiseGenerator(c),sum=0,sq=0,peak=0,limited=0;for(let i=0;i<n;i++){let v=gen(i);if(!Number.isFinite(v))throw Error('非有限音訊值');sum+=v;sq+=v*v;peak=Math.max(peak,Math.abs(v));if(Math.abs(v)>=.979999)limited++;}return {peak,rms:Math.sqrt(sq/n),dc:sum/n,limited};}
+    on('quality',guard(()=>{let c=mixConfig();if(!validConfig(c)||!c.volumes.some(v=>v>0))throw Error('請確認音源');let q=measure(c,R*3),db=v=>v? (20*Math.log10(v)).toFixed(1)+' 分貝（滿刻度）':'−∞ 分貝（滿刻度）';$('studioReport').textContent='前三秒合成訊號檢測（未含循環銜接）\n峰值：'+db(q.peak)+'\n均方根：'+db(q.rms)+'\n直流偏移：'+q.dc.toFixed(6)+'\n觸及限制器取樣：'+q.limited+'\n非完整音檔或實際喇叭量測';}));
+    on('diagnose',guard(async()=>{let lines=['音訊引擎：'+!!(window.AudioContext||window.webkitAudioContext),'本地資料庫：'+!!window.indexedDB,'直接檔案寫入：'+(typeof window.showSaveFilePicker==='function'),'批次目錄：'+(typeof window.showDirectoryPicker==='function'),'媒體控制：'+!!navigator.mediaSession,'MP3 編碼器已載入：'+!!window.lamejs,'安全環境：'+window.isSecureContext];if(navigator.storage&&navigator.storage.estimate){let e=await navigator.storage.estimate();lines.push('儲存配額估計：'+Math.round(e.quota/1048576)+' 百萬位元組');}$('studioReport').textContent=lines.join('\n').replace(/true/g,'支援').replace(/false/g,'不支援').replace(/undefined/g,'未知');}));
+    on('batchWav',guard(async()=>{if(mixBusy)return;if(typeof window.showDirectoryPicker!=='function')throw Error('此瀏覽器不支援目錄寫入，請使用單檔匯出');let c=mixConfig(),count=Number($('batchCount').value);if(!validConfig(c)||!c.volumes.some(v=>v>0)||!Number.isInteger(count)||count<1||count>20)throw Error('請確認音源與份數（1–20）');let directory=await window.showDirectoryPicker({mode:'readwrite'});let prefix=($('longName').value.replace(/[^a-zA-Z0-9_\u4e00-\u9fff-]/g,'_')||'白噪音')+'_'+Date.now();for(let i=0;i<count;i++){let ok=await directMix(false,{directory,name:prefix+'_'+(i+1),config:Object.assign({},c,{seed:(c.seed+i)>>>0})});if(!ok)return;}$('mixStatus').textContent='批次完成 '+count+' 份';}));
+    try{refreshProjects();}catch(e){toast('專案儲存不可用');}
+
+    render();draw();timer();revision=0;initDB();
+})();
+
+</script><script src="pwa.js"></script></body></html>
