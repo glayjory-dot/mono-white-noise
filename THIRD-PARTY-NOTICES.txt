@@ -1,0 +1,10 @@
+Mono White Noise Player V2.2.0 – Third-party software
+lamejs – JavaScript MP3 encoder by Alex Zhukov and contributors, based on jump3r / LAME.
+Unmodified standalone lame.min.js from upstream repo at immutable revision:
+https://github.com/zhuker/lamejs/tree/582bbba6a12f981b984d8fb9e1874499fed85675
+Corresponding source and build scripts: https://github.com/zhuker/lamejs/archive/582bbba6a12f981b984d8fb9e1874499fed85675.zip
+Upstream package version: 1.2.1; LGPL-3.0 as specified in package.json.
+LAME project: https://lame.sourceforge.io/
+Upstream notice: LAME-UPSTREAM-LICENSE.txt
+License texts: LAME-LGPL-3.0.txt and LAME-GPL-3.0.txt
+This library is a separate replaceable script, loaded on demand. No changes made to the library.

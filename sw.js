@@ -1,6 +1,5 @@
-const BUILD='2.1.9', CACHE='mono-pwa-219';
-const CORE=['index.html','manifest.webmanifest','pwa.js','icon-baby-192.png','icon-baby-512.png','sleep-background.webp'];
-const LAME='https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js';
+const BUILD='2.2.0', CACHE='mono-pwa-220';
+const CORE=['index.html','manifest.webmanifest','pwa.js','icon-baby-192.png','icon-baby-512.png','sleep-background.webp','lame.min.js','THIRD-PARTY-NOTICES.txt','LAME-UPSTREAM-LICENSE.txt','LAME-LGPL-3.0.txt','LAME-GPL-3.0.txt'];
 const scopeURL=path=>new URL(path,self.registration.scope);
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const cache=await caches.open(CACHE);
@@ -13,6 +12,7 @@ self.addEventListener('install',e=>e.waitUntil((async()=>{
       if(!res.ok)throw Error('Core asset unavailable: '+path);
       if(path==='index.html'&&!(await res.clone().text()).includes('V'+BUILD))throw Error('HTML version mismatch');
       if(path==='pwa.js'&&!(await res.clone().text()).includes('MONO_BUILD='+BUILD))throw Error('PWA version mismatch');
+      if(path==='lame.min.js'&&!(await res.clone().text()).includes('lamejs.Mp3Encoder'))throw Error('MP3 encoder invalid');
       if(path==='index.html')await cache.put(scopeURL('./'),res.clone());
       await cache.put(key,res);
     }
@@ -20,11 +20,8 @@ self.addEventListener('install',e=>e.waitUntil((async()=>{
 })()));
 self.addEventListener('message',e=>{if(e.data==='activate')self.skipWaiting();else if(e.data?.type==='mono-stream-check'&&e.ports[0])e.ports[0].postMessage({monoStream:1});});
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
-  const cache=await caches.open(CACHE);
   for(const name of await caches.keys()){
     if(!name.startsWith('mono-pwa-')||name===CACHE)continue;
-    // Retain the previously downloaded MP3 encoder when available.
-    if(!(await cache.match(LAME))){const prior=await caches.open(name),old=await prior.match(LAME);if(old)await cache.put(LAME,old);}
     await caches.delete(name);
   }
   await self.clients.claim();
@@ -67,9 +64,14 @@ self.addEventListener('fetch',e=>{
   }
   if(r.method!=='GET')return;
   if(u.origin===self.location.origin&&u.href.startsWith(self.registration.scope)){
-    e.respondWith((async()=>{const c=await caches.open(CACHE);if(r.mode==='navigate')return (await c.match(scopeURL('index.html')))||fetch(r);return (await c.match(r))||fetch(r);})());
-  }else if(u.href===LAME){
-    e.respondWith((async()=>{const c=await caches.open(CACHE),hit=await c.match(r);if(hit)return hit;const res=await fetch(r);if(res.ok||res.type==='opaque')await c.put(r,res.clone());return res;})());
+    // Every app asset is installed atomically. Read from the release cache, including query variants.
+    const path=u.pathname.slice(scopeURL('./').pathname.length);
+    if(r.mode==='navigate'&&(path===''||path==='index.html')){
+      e.respondWith((async()=>{const c=await caches.open(CACHE);return (await c.match(scopeURL('index.html')))||fetch(r);})());return;
+    }
+    if(CORE.includes(path)){
+      e.respondWith((async()=>{const c=await caches.open(CACHE);return (await c.match(scopeURL(path)))||fetch(r);})());return;
+    }
   }
 });
 
