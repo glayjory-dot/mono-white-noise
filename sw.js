@@ -1,5 +1,5 @@
-const BUILD='2.1.8', CACHE='mono-pwa-218';
-const CORE=['index.html','manifest.webmanifest','pwa.js','icon-baby-192.png','icon-baby-512.png'];
+const BUILD='2.1.9', CACHE='mono-pwa-219';
+const CORE=['index.html','manifest.webmanifest','pwa.js','icon-baby-192.png','icon-baby-512.png','sleep-background.webp'];
 const LAME='https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js';
 const scopeURL=path=>new URL(path,self.registration.scope);
 self.addEventListener('install',e=>e.waitUntil((async()=>{
