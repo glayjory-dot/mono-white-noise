@@ -1,4 +1,4 @@
-const BUILD='2.2.0', CACHE='mono-pwa-220';
+const BUILD='2.2.1', CACHE='mono-pwa-221';
 const CORE=['index.html','manifest.webmanifest','pwa.js','icon-baby-192.png','icon-baby-512.png','sleep-background.webp','lame.min.js','THIRD-PARTY-NOTICES.txt','LAME-UPSTREAM-LICENSE.txt','LAME-LGPL-3.0.txt','LAME-GPL-3.0.txt'];
 const scopeURL=path=>new URL(path,self.registration.scope);
 self.addEventListener('install',e=>e.waitUntil((async()=>{
